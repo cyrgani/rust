@@ -1,5 +1,5 @@
 use rustc_ast::tokenstream::TokenStream;
-use rustc_ast::{ExprKind, LitIntType, LitKind, StrStyle, UintTy, token};
+use rustc_ast::{Expr, ExprKind, LitIntType, LitKind, StrStyle, UintTy, token};
 use rustc_expand::base::{DummyResult, ExpandResult, ExtCtxt, MacEager, MacroExpanderResult};
 use rustc_session::diagnostics::report_lit_error;
 use rustc_span::{ErrorGuaranteed, Span};
@@ -202,9 +202,9 @@ pub(crate) fn expand_concat_bytes(
     ExpandResult::Ready(if !missing_literals.is_empty() {
         let guar =
             cx.dcx().emit_err(diagnostics::ConcatBytesMissingLiteral { spans: missing_literals });
-        MacEager::expr(DummyResult::raw_expr(sp, Some(guar)))
+        MacEager::expr(Expr::new_err(sp, guar))
     } else if let Some(guar) = guar {
-        MacEager::expr(DummyResult::raw_expr(sp, Some(guar)))
+        MacEager::expr(Expr::new_err(sp, guar))
     } else {
         let sp = cx.with_def_site_ctxt(sp);
         MacEager::expr(cx.expr_byte_str(sp, accumulator))

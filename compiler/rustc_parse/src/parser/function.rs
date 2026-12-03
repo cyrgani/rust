@@ -271,10 +271,9 @@ impl<'a> Parser<'a> {
             let res = self.parse_block_common(self.token.span, BlockCheckMode::Default, None).map(
                 |(attrs, mut body)| {
                     if let Some(guar) = self.fn_body_missing_semi_guar.take() {
-                        body.stmts.push(self.mk_stmt(
-                            body.span,
-                            StmtKind::Expr(self.mk_expr(body.span, ExprKind::Err(guar))),
-                        ));
+                        body.stmts.push(
+                            self.mk_stmt(body.span, StmtKind::Expr(Expr::new_err(body.span, guar))),
+                        );
                     }
                     (attrs, Some(body))
                 },

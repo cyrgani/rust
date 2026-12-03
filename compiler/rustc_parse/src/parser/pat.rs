@@ -465,7 +465,7 @@ impl<'a> Parser<'a> {
         let Ok(expr) = snapshot
             .parse_expr_dot_or_call_with(
                 AttrVec::new(),
-                self.mk_expr(pat_span, ExprKind::Dummy), // equivalent to transforming the parsed pattern into an `Expr`
+                Expr::new(pat_span, ExprKind::Dummy), // equivalent to transforming the parsed pattern into an `Expr`
                 pat_span,
             )
             .map_err(|err| err.cancel())
@@ -838,7 +838,7 @@ impl<'a> Parser<'a> {
             if qself.is_none() && self.check(exp!(Bang)) {
                 self.parse_pat_mac_invoc(path)?
             } else if let Some(form) = self.parse_range_end() {
-                let begin = self.mk_expr(span, ExprKind::Path(qself, path));
+                let begin = Expr::new(span, ExprKind::Path(qself, path));
                 self.parse_pat_range_begin_with(begin, form)?
             } else if self.check(exp!(OpenBrace)) {
                 self.parse_pat_struct(qself, path)?
@@ -874,14 +874,14 @@ impl<'a> Parser<'a> {
                         .struct_span_err(self_.token.span, msg)
                         .with_span_label(self_.token.span, format!("expected {expected}"))
                 });
-            PatKind::Expr(self.mk_expr(lo, ExprKind::Lit(lit)))
+            PatKind::Expr(Expr::new(lo, ExprKind::Lit(lit)))
         } else {
             // Try to parse everything else as literal with optional minus
             match self.parse_literal_maybe_minus() {
                 Ok(begin) => {
                     let begin = self
                         .maybe_recover_trailing_expr(begin.span, false)
-                        .map(|(guar, sp)| self.mk_expr_err(sp, guar))
+                        .map(|(guar, sp)| Expr::new_err(sp, guar))
                         .unwrap_or(begin);
 
                     match self.parse_range_end() {
@@ -1104,7 +1104,7 @@ impl<'a> Parser<'a> {
                         },
                     });
 
-                    self.parse_pat_range_begin_with(self.mk_expr_err(pat.span, *guar), form)?
+                    self.parse_pat_range_begin_with(Expr::new_err(pat.span, *guar), form)?
                 }
 
                 // (pat) with optional parentheses
@@ -1463,7 +1463,7 @@ impl<'a> Parser<'a> {
                 (None, self.parse_path(PathStyle::Pat)?)
             };
             let hi = self.prev_token.span;
-            Ok(self.mk_expr(lo.to(hi), ExprKind::Path(qself, path)))
+            Ok(Expr::new(lo.to(hi), ExprKind::Path(qself, path)))
         } else {
             self.parse_literal_maybe_minus()
         }?;
@@ -1484,7 +1484,7 @@ impl<'a> Parser<'a> {
         }
 
         Ok(match recovered {
-            Some((guar, sp)) => self.mk_expr_err(sp, guar),
+            Some((guar, sp)) => Expr::new_err(sp, guar),
             None => bound,
         })
     }

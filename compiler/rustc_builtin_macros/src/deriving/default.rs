@@ -2,7 +2,7 @@ use core::ops::ControlFlow;
 
 use rustc_ast::visit::{Visitor, WalkItemKind, visit_opt};
 use rustc_ast::{self as ast, EnumDef, ItemKind, VariantData, attr};
-use rustc_expand::base::{DummyResult, ExtCtxt};
+use rustc_expand::base::ExtCtxt;
 use rustc_span::{ErrorGuaranteed, Ident, Span, kw, sym};
 use smallvec::SmallVec;
 use thin_vec::{ThinVec, thin_vec};
@@ -155,7 +155,7 @@ fn default_enum_body(
                 }
             }
         }
-        Err(guar) => DummyResult::raw_expr(trait_span, Some(guar)),
+        Err(guar) => ast::Expr::new_err(trait_span, guar),
     };
     BlockOrExpr::new_expr(expr)
 }

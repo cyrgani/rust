@@ -368,11 +368,11 @@ impl<'a> Parser<'a> {
                     rustc_ast::StmtKind::Expr(expr) => expr,
                     // Insert dummy node that will be rejected by typechecker to
                     // avoid reinventing an error
-                    _ => self.mk_unit_expr(decls_and_precond.span),
+                    _ => rustc_ast::Expr::new_unit(decls_and_precond.span),
                 },
-                None => self.mk_unit_expr(decls_and_precond.span),
+                None => rustc_ast::Expr::new_unit(decls_and_precond.span),
             };
-            let precond = self.mk_closure_expr(precond.span, precond);
+            let precond = rustc_ast::Expr::new_closure(precond.span, precond);
             let decls = decls_and_precond.stmts;
             (decls, Some(precond))
         } else {

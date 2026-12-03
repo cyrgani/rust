@@ -323,17 +323,11 @@ impl<'a> ExtCtxt<'a> {
     }
 
     pub fn expr(&self, span: Span, kind: ast::ExprKind) -> Box<ast::Expr> {
-        Box::new(ast::Expr {
-            id: ast::DUMMY_NODE_ID,
-            kind,
-            span,
-            attrs: AttrVec::new(),
-            tokens: None,
-        })
+        Expr::new(span, kind)
     }
 
     pub fn expr_path(&self, path: Path) -> Box<ast::Expr> {
-        self.expr(path.span, ast::ExprKind::Path(None, path))
+        Expr::new(path.span, ast::ExprKind::Path(None, path))
     }
 
     pub fn expr_ident(&self, span: Span, id: Ident) -> Box<ast::Expr> {
@@ -347,7 +341,7 @@ impl<'a> ExtCtxt<'a> {
     }
 
     pub fn expr_macro_call(&self, span: Span, call: Box<ast::MacCall>) -> Box<ast::Expr> {
-        self.expr(span, ast::ExprKind::MacCall(call))
+        Expr::new(span, ast::ExprKind::MacCall(call))
     }
 
     pub fn expr_binary(
@@ -357,19 +351,19 @@ impl<'a> ExtCtxt<'a> {
         lhs: Box<ast::Expr>,
         rhs: Box<ast::Expr>,
     ) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::Binary(Spanned { node: op, span: sp }, lhs, rhs))
+        Expr::new(sp, ast::ExprKind::Binary(Spanned { node: op, span: sp }, lhs, rhs))
     }
 
     pub fn expr_deref(&self, sp: Span, e: Box<ast::Expr>) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::Unary(UnOp::Deref, e))
+        Expr::new(sp, ast::ExprKind::Unary(UnOp::Deref, e))
     }
 
     pub fn expr_ref(&self, sp: Span, e: Box<ast::Expr>) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::AddrOf(ast::BorrowKind::Ref, ast::Mutability::Not, e))
+        Expr::new(sp, ast::ExprKind::AddrOf(ast::BorrowKind::Ref, ast::Mutability::Not, e))
     }
 
     pub fn expr_paren(&self, sp: Span, e: Box<ast::Expr>) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::Paren(e))
+        Expr::new(sp, ast::ExprKind::Paren(e))
     }
 
     pub fn expr_method_call(
@@ -380,7 +374,7 @@ impl<'a> ExtCtxt<'a> {
         args: ThinVec<Box<ast::Expr>>,
     ) -> Box<ast::Expr> {
         let seg = ast::PathSegment::from_ident(ident);
-        self.expr(
+        Expr::new(
             span,
             ast::ExprKind::MethodCall(Box::new(ast::MethodCall {
                 seg,
@@ -397,7 +391,7 @@ impl<'a> ExtCtxt<'a> {
         expr: Box<ast::Expr>,
         args: ThinVec<Box<ast::Expr>>,
     ) -> Box<ast::Expr> {
-        self.expr(span, ast::ExprKind::Call(expr, args))
+        Expr::new(span, ast::ExprKind::Call(expr, args))
     }
     pub fn expr_call_ident(
         &self,
@@ -405,7 +399,7 @@ impl<'a> ExtCtxt<'a> {
         id: Ident,
         args: ThinVec<Box<ast::Expr>>,
     ) -> Box<ast::Expr> {
-        self.expr(span, ast::ExprKind::Call(self.expr_ident(span, id), args))
+        Expr::new(span, ast::ExprKind::Call(self.expr_ident(span, id), args))
     }
     pub fn expr_call_global(
         &self,
@@ -417,7 +411,7 @@ impl<'a> ExtCtxt<'a> {
         self.expr_call(sp, pathexpr, args)
     }
     pub fn expr_block(&self, b: Box<ast::Block>) -> Box<ast::Expr> {
-        self.expr(b.span, ast::ExprKind::Block(b, None))
+        Expr::new(b.span, ast::ExprKind::Block(b, None))
     }
     pub fn field_imm(&self, span: Span, ident: Ident, e: Box<ast::Expr>) -> ast::ExprField {
         ast::ExprField {
@@ -436,7 +430,7 @@ impl<'a> ExtCtxt<'a> {
         path: Path,
         fields: ThinVec<ast::ExprField>,
     ) -> Box<ast::Expr> {
-        self.expr(
+        Expr::new(
             span,
             ast::ExprKind::Struct(Box::new(ast::StructExpr {
                 qself: None,
@@ -458,33 +452,33 @@ impl<'a> ExtCtxt<'a> {
     pub fn expr_usize(&self, span: Span, n: usize) -> Box<ast::Expr> {
         let suffix = Some(ast::UintTy::Usize.name());
         let lit = token::Lit::new(token::Integer, sym::integer(n), suffix);
-        self.expr(span, ast::ExprKind::Lit(lit))
+        Expr::new(span, ast::ExprKind::Lit(lit))
     }
 
     pub fn expr_u32(&self, span: Span, n: u32) -> Box<ast::Expr> {
         let suffix = Some(ast::UintTy::U32.name());
         let lit = token::Lit::new(token::Integer, sym::integer(n), suffix);
-        self.expr(span, ast::ExprKind::Lit(lit))
+        Expr::new(span, ast::ExprKind::Lit(lit))
     }
 
     pub fn expr_bool(&self, span: Span, value: bool) -> Box<ast::Expr> {
         let lit = token::Lit::new(token::Bool, if value { kw::True } else { kw::False }, None);
-        self.expr(span, ast::ExprKind::Lit(lit))
+        Expr::new(span, ast::ExprKind::Lit(lit))
     }
 
     pub fn expr_str(&self, span: Span, s: Symbol) -> Box<ast::Expr> {
         let lit = token::Lit::new(token::Str, literal::escape_string_symbol(s), None);
-        self.expr(span, ast::ExprKind::Lit(lit))
+        Expr::new(span, ast::ExprKind::Lit(lit))
     }
 
     pub fn expr_byte_str(&self, span: Span, bytes: Vec<u8>) -> Box<ast::Expr> {
         let lit = token::Lit::new(token::ByteStr, literal::escape_byte_str_symbol(&bytes), None);
-        self.expr(span, ast::ExprKind::Lit(lit))
+        Expr::new(span, ast::ExprKind::Lit(lit))
     }
 
     /// `[expr1, expr2, ...]`
     pub fn expr_array(&self, sp: Span, exprs: ThinVec<Box<ast::Expr>>) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::Array(exprs))
+        Expr::new(sp, ast::ExprKind::Array(exprs))
     }
 
     /// `&[expr1, expr2, ...]`
@@ -502,7 +496,7 @@ impl<'a> ExtCtxt<'a> {
         self.expr_path(none)
     }
     pub fn expr_tuple(&self, sp: Span, exprs: ThinVec<Box<ast::Expr>>) -> Box<ast::Expr> {
-        self.expr(sp, ast::ExprKind::Tup(exprs))
+        Expr::new(sp, ast::ExprKind::Tup(exprs))
     }
 
     pub fn expr_ok(&self, sp: Span, expr: Box<ast::Expr>) -> Box<ast::Expr> {
@@ -579,7 +573,7 @@ impl<'a> ExtCtxt<'a> {
         arg: Box<ast::Expr>,
         arms: ThinVec<ast::Arm>,
     ) -> Box<Expr> {
-        self.expr(span, ast::ExprKind::Match(arg, arms, MatchKind::Prefix))
+        Expr::new(span, ast::ExprKind::Match(arg, arms, MatchKind::Prefix))
     }
 
     pub fn expr_if(
@@ -590,7 +584,7 @@ impl<'a> ExtCtxt<'a> {
         els: Option<Box<ast::Expr>>,
     ) -> Box<ast::Expr> {
         let els = els.map(|x| self.expr_block(self.block_expr(x)));
-        self.expr(span, ast::ExprKind::If(cond, self.block_expr(then), els))
+        Expr::new(span, ast::ExprKind::If(cond, self.block_expr(then), els))
     }
 
     pub fn closure(&self, span: Span, ids: Vec<Symbol>, body: Box<ast::Expr>) -> Box<ast::Expr> {
@@ -603,7 +597,7 @@ impl<'a> ExtCtxt<'a> {
         // part of the closure, but it probably (maybe?) corresponds to
         // the entire closure body. Probably we should extend the API
         // here, but that's not entirely clear.
-        self.expr(
+        Expr::new(
             span,
             ast::ExprKind::Closure(Box::new(ast::Closure {
                 binder: ast::ClosureBinder::NotPresent,

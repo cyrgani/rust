@@ -1679,6 +1679,42 @@ impl Expr {
             tokens: None,
         }
     }
+
+    pub fn new_with_attrs(span: Span, kind: ExprKind, attrs: AttrVec) -> Box<Expr> {
+        Box::new(Expr { kind, span, attrs, id: DUMMY_NODE_ID, tokens: None })
+    }
+
+    pub fn new(span: Span, kind: ExprKind) -> Box<Expr> {
+        Expr::new_with_attrs(span, kind, AttrVec::new())
+    }
+
+    pub fn new_err(span: Span, guar: ErrorGuaranteed) -> Box<Expr> {
+        Expr::new(span, ExprKind::Err(guar))
+    }
+
+    pub fn new_unit(span: Span) -> Box<Expr> {
+        Expr::new(span, ExprKind::Tup(Default::default()))
+    }
+
+    pub fn new_closure(span: Span, body: Box<Expr>) -> Box<Expr> {
+        let fn_decl =
+            Box::new(FnDecl { inputs: Default::default(), output: FnRetTy::Default(span) });
+
+        Expr::new(
+            span,
+            ExprKind::Closure(Box::new(Closure {
+                binder: ClosureBinder::NotPresent,
+                capture_clause: CaptureBy::Ref,
+                constness: Const::No,
+                coroutine_marker: None,
+                movability: Movability::Movable,
+                fn_decl,
+                body,
+                fn_decl_span: span,
+                fn_arg_span: span,
+            })),
+        )
+    }
 }
 
 impl From<Box<Expr>> for Expr {

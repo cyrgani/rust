@@ -93,7 +93,7 @@ impl<'a> Parser<'a> {
         if self.may_recover() && self.eat_noexpect(&token::RArrow) {
             let guar =
                 self.dcx().emit_err(diagnostics::ExprRArrowCall { span: self.prev_token.span });
-            let base = mem::replace(base, self.mk_expr_err(base.span, guar));
+            let base = mem::replace(base, Expr::new_err(base.span, guar));
             return Some(self.parse_dot_suffix_expr(lo, base));
         }
         None
@@ -405,7 +405,7 @@ impl<'a> Parser<'a> {
                 });
 
                 self.restore_snapshot(snapshot);
-                Some(self.mk_expr_err(arr.span, guar))
+                Some(Expr::new_err(arr.span, guar))
             }
             Err(e) => {
                 e.cancel();

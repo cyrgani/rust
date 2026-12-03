@@ -3017,7 +3017,7 @@ impl<'a> Parser<'a> {
             self.missing_semi_from_binop("const", rhs, Some(const_span.shrink_to_lo()))
         {
             self.fn_body_missing_semi_guar = Some(guar);
-            Some(self.mk_expr(span, ExprKind::Err(guar)))
+            Some(Expr::new_err(span, guar))
         } else {
             None
         }

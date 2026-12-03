@@ -973,7 +973,7 @@ impl<'a> Parser<'a> {
             }
             _ => return Err(err),
         };
-        Ok(self.mk_expr_err(lo.to(self.token.span), guar))
+        Ok(Expr::new_err(lo.to(self.token.span), guar))
     }
 
     /// Eats and discards tokens until one of `closes` is encountered. Respects token trees,
@@ -1184,7 +1184,7 @@ impl<'a> Parser<'a> {
                                 // `expr` as erroneous and emit `e` now, but
                                 // return `Ok` so parsing can continue.
                                 let guar = e.emit_err();
-                                *expr = self.mk_expr_err(expr.span.to(self.prev_token.span), guar);
+                                *expr = Expr::new_err(expr.span.to(self.prev_token.span), guar);
                                 return Ok(guar);
                             }
                             Err(err) => {
@@ -1345,8 +1345,7 @@ impl<'a> Parser<'a> {
             outer_op.node,
         );
 
-        let mk_err_expr =
-            |this: &Self, span, guar| Ok(Some(this.mk_expr(span, ExprKind::Err(guar))));
+        let mk_err_expr = |span, guar| Ok(Some(Expr::new_err(span, guar)));
 
         match &inner_op.kind {
             ExprKind::Binary(op, l1, r1) if op.node.is_comparison() => {
@@ -1397,7 +1396,7 @@ impl<'a> Parser<'a> {
                                 // FIXME: actually check that the two expressions in the binop are
                                 // paths and resynthesize new fn call expression instead of using
                                 // `ExprKind::Err` placeholder.
-                                mk_err_expr(self, inner_op.span.to(self.prev_token.span), guar)
+                                mk_err_expr(inner_op.span.to(self.prev_token.span), guar)
                             }
                             Err(expr_err) => {
                                 expr_err.cancel();
@@ -1425,7 +1424,7 @@ impl<'a> Parser<'a> {
                                 // FIXME: actually check that the two expressions in the binop are
                                 // paths and resynthesize new fn call expression instead of using
                                 // `ExprKind::Err` placeholder.
-                                mk_err_expr(self, inner_op.span.to(self.prev_token.span), guar)
+                                mk_err_expr(inner_op.span.to(self.prev_token.span), guar)
                             }
                         }
                     } else {
@@ -1443,7 +1442,7 @@ impl<'a> Parser<'a> {
                             .attempt_chained_comparison_suggestion(&mut err, inner_op, outer_op);
                         if recovered {
                             let guar = self.dcx().emit_err(err);
-                            mk_err_expr(self, inner_op.span.to(self.prev_token.span), guar)
+                            mk_err_expr(inner_op.span.to(self.prev_token.span), guar)
                         } else {
                             // These cases cause too many knock-down errors, bail out (#61329).
                             Err(self.dcx().create_err(err))
@@ -1454,7 +1453,7 @@ impl<'a> Parser<'a> {
                     self.attempt_chained_comparison_suggestion(&mut err, inner_op, outer_op);
                 let guar = self.dcx().emit_err(err);
                 if recovered {
-                    return mk_err_expr(self, inner_op.span.to(self.prev_token.span), guar);
+                    return mk_err_expr(inner_op.span.to(self.prev_token.span), guar);
                 }
             }
             _ => {}
@@ -1734,7 +1733,7 @@ impl<'a> Parser<'a> {
             self.recover_await_prefix(await_sp)?
         };
         let (sp, guar) = self.error_on_incorrect_await(await_sp, hi, expr_span, is_question);
-        let expr = self.mk_expr_err(await_sp.to(sp), guar);
+        let expr = Expr::new_err(await_sp.to(sp), guar);
         self.maybe_recover_from_bad_qpath(expr)
     }
 
@@ -1852,7 +1851,7 @@ impl<'a> Parser<'a> {
                 Applicability::MachineApplicable,
             );
             let guar = err.emit_err();
-            Ok(self.mk_expr_err(lo.to(hi), guar))
+            Ok(Expr::new_err(lo.to(hi), guar))
         } else {
             Err(self.expected_expression_found()) // The user isn't trying to invoke the try! macro
         }
@@ -1901,7 +1900,7 @@ impl<'a> Parser<'a> {
         let guar = err.emit_err();
         // Recover from parse error, callers expect the closing delim to be consumed.
         self.consume_block(open, close, ConsumeClosingDelim::Yes);
-        self.mk_expr(lo.to(self.prev_token.span), ExprKind::Err(guar))
+        Expr::new_err(lo.to(self.prev_token.span), guar)
     }
 
     /// Eats tokens until we can be relatively sure we reached the end of the
@@ -2404,7 +2403,7 @@ impl<'a> Parser<'a> {
         let guar =
             self.dcx().emit_err(UnexpectedConstParamDeclaration { span: param.span(), sugg });
 
-        let value = self.mk_expr_err(param.span(), guar);
+        let value = Expr::new_err(param.span(), guar);
         Some(GenericArg::Const(AnonConst { id: ast::DUMMY_NODE_ID, value }))
     }
 
@@ -2485,7 +2484,7 @@ impl<'a> Parser<'a> {
                         Applicability::MaybeIncorrect,
                     );
                     let guar = err.emit_err();
-                    let value = self.mk_expr_err(start.to(expr.span), guar);
+                    let value = Expr::new_err(start.to(expr.span), guar);
                     return Ok(GenericArg::Const(AnonConst { id: ast::DUMMY_NODE_ID, value }));
                 } else if snapshot.token == token::Colon
                     && expr.span.lo() == snapshot.token.span.hi()
@@ -2551,7 +2550,7 @@ impl<'a> Parser<'a> {
             Applicability::MaybeIncorrect,
         );
         let guar = err.emit_err();
-        let value = self.mk_expr_err(span, guar);
+        let value = Expr::new_err(span, guar);
         GenericArg::Const(AnonConst { id: ast::DUMMY_NODE_ID, value })
     }
 

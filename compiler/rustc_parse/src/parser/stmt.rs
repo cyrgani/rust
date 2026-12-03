@@ -219,7 +219,7 @@ impl<'a> Parser<'a> {
                 this.parse_expr_struct(None, path, true)?
             } else {
                 let hi = this.prev_token.span;
-                this.mk_expr(lo.to(hi), ExprKind::Path(None, path))
+                Expr::new(lo.to(hi), ExprKind::Path(None, path))
             };
 
             let expr = this.with_res(Restrictions::STMT_EXPR, |this| {
@@ -269,7 +269,7 @@ impl<'a> Parser<'a> {
             StmtKind::MacCall(Box::new(MacCallStmt { mac, style, attrs, tokens: None }))
         } else {
             // Since none of the above applied, this is an expression statement macro.
-            let e = self.mk_expr(lo.to(hi), ExprKind::MacCall(mac));
+            let e = Expr::new(lo.to(hi), ExprKind::MacCall(mac));
             let e = self.maybe_recover_from_bad_qpath(e)?;
             let e = self.parse_expr_dot_or_call_with(attrs, e, lo)?;
             let (e, _) = self.parse_expr_assoc_rest(Bound::Unbounded, false, e)?;
@@ -970,7 +970,7 @@ impl<'a> Parser<'a> {
             self.missing_semi_from_binop("`let` binding", expr, Some(local.span.shrink_to_lo()))
         {
             self.fn_body_missing_semi_guar = Some(guar);
-            *expr = self.mk_expr(span, ExprKind::Err(guar));
+            *expr = Expr::new(span, ExprKind::Err(guar));
             return Some(guar);
         }
         None
@@ -1009,7 +1009,7 @@ impl<'a> Parser<'a> {
                 let guar = self.attr_on_non_tail_expr(&expr);
                 // We already emitted an error, so don't emit another type error
                 let sp = expr.span.to(self.prev_token.span);
-                *expr = self.mk_expr_err(sp, guar);
+                *expr = Expr::new_err(sp, guar);
             }
 
             // Expression without semicolon.
@@ -1099,7 +1099,7 @@ impl<'a> Parser<'a> {
                 if let Some(guar) = replace_with_err {
                     // We already emitted an error, so don't emit another type error
                     let sp = expr.span.to(self.prev_token.span);
-                    *expr = self.mk_expr_err(sp, guar);
+                    *expr = Expr::new_err(sp, guar);
                 }
             }
             StmtKind::Expr(_) | StmtKind::MacCall(_) => {}
@@ -1138,7 +1138,7 @@ impl<'a> Parser<'a> {
                                     && let Ok(_) = snapshot
                                         .parse_dot_suffix_expr(
                                             colon_sp,
-                                            self.mk_expr_err(
+                                            Expr::new_err(
                                                 colon_sp,
                                                 self.dcx().delayed_bug(
                                                     "error during `:` -> `=` recovery",
@@ -1195,7 +1195,7 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn mk_stmt_err(&self, span: Span, guar: ErrorGuaranteed) -> Stmt {
-        self.mk_stmt(span, StmtKind::Expr(self.mk_expr_err(span, guar)))
+        self.mk_stmt(span, StmtKind::Expr(Expr::new_err(span, guar)))
     }
 
     pub(super) fn mk_block_err(&self, span: Span, guar: ErrorGuaranteed) -> Box<Block> {

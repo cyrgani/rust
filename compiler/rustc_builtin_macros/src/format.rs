@@ -458,7 +458,7 @@ fn make_format_args(
                         // disabled (see RFC #2795)
                         let guar = ecx.dcx().emit_err(diagnostics::FormatNoArgNamed { span, name });
                         unnamed_arg_after_named_arg = true;
-                        DummyResult::raw_expr(span, Some(guar))
+                        Expr::new_err(span, guar)
                     };
                     Ok(args.add(FormatArgument {
                         original_span: span,
@@ -1175,7 +1175,7 @@ fn expand_format_args_impl<'cx>(
                 Ok(format_args) => {
                     MacEager::expr(ecx.expr(sp, ExprKind::FormatArgs(Box::new(format_args))))
                 }
-                Err(guar) => MacEager::expr(DummyResult::raw_expr(sp, Some(guar))),
+                Err(guar) => MacEager::expr(Expr::new_err(sp, guar)),
             }
         }
         Err(err) => {

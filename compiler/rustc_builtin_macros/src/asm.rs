@@ -589,7 +589,7 @@ pub(super) fn expand_asm<'cx>(
             };
             let expr = match mac {
                 Ok(inline_asm) => ecx.expr(sp, ast::ExprKind::InlineAsm(Box::new(inline_asm))),
-                Err(guar) => DummyResult::raw_expr(sp, Some(guar)),
+                Err(guar) => ast::Expr::new_err(sp, guar),
             };
             MacEager::expr(expr)
         }
@@ -613,7 +613,7 @@ pub(super) fn expand_naked_asm<'cx>(
             };
             let expr = match mac {
                 Ok(inline_asm) => ecx.expr(sp, ast::ExprKind::InlineAsm(Box::new(inline_asm))),
-                Err(guar) => DummyResult::raw_expr(sp, Some(guar)),
+                Err(guar) => ast::Expr::new_err(sp, guar),
             };
             MacEager::expr(expr)
         }

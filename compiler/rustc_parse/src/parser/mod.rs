@@ -1297,10 +1297,8 @@ impl<'a> Parser<'a> {
     fn parse_const_block(&mut self, span: Span, pat: bool) -> PResult<'a, Box<Expr>> {
         self.expect_keyword(exp!(Const))?;
         let (attrs, blk) = self.parse_inner_attrs_and_block(None)?;
-        let anon_const = AnonConst {
-            id: DUMMY_NODE_ID,
-            value: self.mk_expr(blk.span, ExprKind::Block(blk, None)),
-        };
+        let anon_const =
+            AnonConst { id: DUMMY_NODE_ID, value: Expr::new(blk.span, ExprKind::Block(blk, None)) };
         let blk_span = anon_const.value.span;
         let kind = if pat {
             let guar = self
@@ -1314,7 +1312,7 @@ impl<'a> Parser<'a> {
         } else {
             ExprKind::ConstBlock(anon_const)
         };
-        Ok(self.mk_expr_with_attrs(span.to(blk_span), kind, attrs))
+        Ok(Expr::new_with_attrs(span.to(blk_span), kind, attrs))
     }
 
     /// Parse nothing or `mut`.

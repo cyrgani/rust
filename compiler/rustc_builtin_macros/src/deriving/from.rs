@@ -1,7 +1,7 @@
 use rustc_ast as ast;
 use rustc_ast::{ItemKind, VariantData};
 use rustc_errors::MultiSpan;
-use rustc_expand::base::{DummyResult, ExtCtxt};
+use rustc_expand::base::ExtCtxt;
 use rustc_span::{Ident, Span, kw, sym};
 use thin_vec::thin_vec;
 
@@ -105,7 +105,7 @@ pub(crate) fn expand_derive_from(
                         }
                     }
                 }
-                Err(guar) => DummyResult::raw_expr(span, Some(guar)),
+                Err(guar) => ast::Expr::new_err(span, guar),
             })),
         }],
         is_const,
