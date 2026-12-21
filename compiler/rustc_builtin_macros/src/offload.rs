@@ -142,7 +142,7 @@ pub(crate) fn expand_kernel(
     let mut host_fn = ecx.item_fn(sig, ident, generics, Some(body));
 
     for param in host_fn.sig.decl.inputs.iter_mut() {
-        *param.pat = ecx.pat_wild(param.pat.span);
+        *param.pat = ast::Pat::new_wild(param.pat.span);
     }
 
     // inline(never) attr

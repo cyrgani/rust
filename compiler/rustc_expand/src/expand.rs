@@ -29,7 +29,7 @@ use rustc_parse::parser::{
 };
 use rustc_session::diagnostics::feature_err;
 use rustc_span::hygiene::SyntaxContext;
-use rustc_span::{ErrorGuaranteed, FileName, Ident, LocalExpnId, Span, Symbol, sym};
+use rustc_span::{DUMMY_SP, ErrorGuaranteed, FileName, Ident, LocalExpnId, Span, Symbol, sym};
 use rustc_structures::Limit;
 use smallvec::SmallVec;
 
@@ -2098,7 +2098,7 @@ impl DummyAstNode for ast::Ty {
 
 impl DummyAstNode for ast::Pat {
     fn dummy() -> Self {
-        ast::Pat { id: DUMMY_NODE_ID, kind: PatKind::Wild, span: Default::default() }
+        ast::Pat::new_wild(DUMMY_SP)
     }
 }
 

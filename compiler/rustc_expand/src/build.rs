@@ -265,7 +265,7 @@ impl<'a> ExtCtxt<'a> {
         ex: Box<ast::Expr>,
     ) -> ast::Stmt {
         let pat = if mutbl {
-            self.pat_name_binding_mode(sp, name, ast::BindingMode::MUT)
+            ast::Pat::new_ident(sp, ast::BindingMode::MUT, Ident::new(name, sp))
         } else {
             self.pat_name(sp, name)
         };
@@ -287,7 +287,7 @@ impl<'a> ExtCtxt<'a> {
     pub fn stmt_let_type_only(&self, span: Span, ty: Box<ast::Ty>) -> ast::Stmt {
         let local = Box::new(ast::Local {
             super_: None,
-            pat: Box::new(self.pat_wild(span)),
+            pat: Box::new(ast::Pat::new_wild(span)),
             ty: Some(ty),
             id: ast::DUMMY_NODE_ID,
             kind: LocalKind::Decl,
@@ -518,30 +518,15 @@ impl<'a> ExtCtxt<'a> {
         self.expr_call_global(span, self.std_path(span, &[sym::intrinsics, intrinsic]), args)
     }
 
-    pub fn pat(&self, span: Span, kind: PatKind) -> ast::Pat {
-        ast::Pat { id: ast::DUMMY_NODE_ID, kind, span }
-    }
-    pub fn pat_wild(&self, span: Span) -> ast::Pat {
-        self.pat(span, PatKind::Wild)
-    }
     pub fn pat_name(&self, span: Span, name: Symbol) -> ast::Pat {
-        self.pat_name_binding_mode(span, name, ast::BindingMode::NONE)
+        ast::Pat::new_ident(span, ast::BindingMode::NONE, Ident::new(name, span))
     }
 
-    pub fn pat_name_binding_mode(
-        &self,
-        span: Span,
-        name: Symbol,
-        ann: ast::BindingMode,
-    ) -> ast::Pat {
-        let pat = PatKind::Ident(ann, Ident::new(name, span), None);
-        self.pat(span, pat)
-    }
     pub fn pat_path(&self, span: Span, path: Path) -> ast::Pat {
-        self.pat(span, PatKind::Path(None, path))
+        ast::Pat::new(span, PatKind::Path(None, path))
     }
     pub fn pat_tuple_struct(&self, span: Span, path: Path, subpats: ThinVec<ast::Pat>) -> ast::Pat {
-        self.pat(span, PatKind::TupleStruct(None, path, subpats))
+        ast::Pat::new(span, PatKind::TupleStruct(None, path, subpats))
     }
     pub fn pat_struct(
         &self,
@@ -549,10 +534,10 @@ impl<'a> ExtCtxt<'a> {
         path: Path,
         field_pats: ThinVec<ast::PatField>,
     ) -> ast::Pat {
-        self.pat(span, PatKind::Struct(None, path, field_pats, ast::PatFieldsRest::None))
+        ast::Pat::new(span, PatKind::Struct(None, path, field_pats, ast::PatFieldsRest::None))
     }
     pub fn pat_tuple(&self, span: Span, pats: ThinVec<ast::Pat>) -> ast::Pat {
-        self.pat(span, PatKind::Tuple(pats))
+        ast::Pat::new(span, PatKind::Tuple(pats))
     }
 
     pub fn pat_some(&self, span: Span, pat: ast::Pat) -> ast::Pat {

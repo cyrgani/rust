@@ -122,7 +122,7 @@ impl<'a> Parser<'a> {
 
             self.psess.gated_spans.gate(sym::guard_patterns, guard.span_with_leading_if);
             let span = pat.span.to(guard.span());
-            Ok(self.mk_pat(span, PatKind::Guard(Box::new(pat), guard)))
+            Ok(Pat::new(span, PatKind::Guard(Box::new(pat), guard)))
         } else {
             Ok(pat)
         }
@@ -190,7 +190,7 @@ impl<'a> Parser<'a> {
             {
                 err.emit();
                 self.bump();
-                self.mk_pat(self.token.span, PatKind::Wild)
+                Pat::new_wild(self.token.span)
             }
             Err(err) => return Err(err),
         };
@@ -214,7 +214,7 @@ impl<'a> Parser<'a> {
                 // If there was a leading vert, treat this as an or-pattern. This improves
                 // diagnostics.
                 let span = leading_vert_span.to(self.prev_token.span);
-                return Ok((self.mk_pat(span, PatKind::Or(thin_vec![first_pat])), trailing_vert));
+                return Ok((Pat::new(span, PatKind::Or(thin_vec![first_pat])), trailing_vert));
             }
 
             return Ok((first_pat, trailing_vert));
@@ -243,7 +243,7 @@ impl<'a> Parser<'a> {
         }
         let or_pattern_span = lo.to(self.prev_token.span);
 
-        Ok((self.mk_pat(or_pattern_span, PatKind::Or(pats)), trailing_vert))
+        Ok((Pat::new(or_pattern_span, PatKind::Or(pats)), trailing_vert))
     }
 
     /// Parse a pattern and (maybe) a `Colon` in positions where a pattern may be followed by a
@@ -894,7 +894,7 @@ impl<'a> Parser<'a> {
             }
         };
 
-        let mut pat = self.mk_pat(lo.to(self.prev_token.span), pat);
+        let mut pat = Pat::new(lo.to(self.prev_token.span), pat);
 
         pat = self.maybe_recover_from_bad_qpath(pat)?;
         if self.eat_noexpect(&token::At) {
@@ -1926,7 +1926,7 @@ impl<'a> Parser<'a> {
             let fieldname = self.parse_ident_common(false)?;
             hi = self.prev_token.span;
             let ann = BindingMode(by_ref, mutability);
-            let fieldpat = self.mk_pat_ident(boxed_span.to(hi), ann, fieldname);
+            let fieldpat = Pat::new_ident(boxed_span.to(hi), ann, fieldname);
             if matches!(
                 fieldpat.kind,
                 PatKind::Ident(BindingMode(ByRef::Yes(..), Mutability::Mut), ..)
@@ -1946,7 +1946,7 @@ impl<'a> Parser<'a> {
                     sugg_removal: prefix_span,
                 });
 
-                self.mk_pat(lo.to(hi), PatKind::Deref(Box::new(fieldpat)))
+                Pat::new(lo.to(hi), PatKind::Deref(Box::new(fieldpat)))
             } else {
                 fieldpat
             };
@@ -1962,13 +1962,5 @@ impl<'a> Parser<'a> {
             span: lo.to(hi),
             is_placeholder: false,
         })
-    }
-
-    pub(super) fn mk_pat_ident(&self, span: Span, ann: BindingMode, ident: Ident) -> Pat {
-        self.mk_pat(span, PatKind::Ident(ann, ident, None))
-    }
-
-    pub(super) fn mk_pat(&self, span: Span, kind: PatKind) -> Pat {
-        Pat { kind, span, id: ast::DUMMY_NODE_ID }
     }
 }

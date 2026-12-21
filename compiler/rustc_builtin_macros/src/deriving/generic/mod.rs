@@ -801,7 +801,7 @@ impl<'a> MethodDef<'a> {
             _ => None,
         };
         if let Some(arm) = default {
-            match_arms.push(cx.arm(span, cx.pat_wild(span), arm));
+            match_arms.push(cx.arm(span, ast::Pat::new_wild(span), arm));
         }
 
         // Create a match expression with one arm per discriminant plus

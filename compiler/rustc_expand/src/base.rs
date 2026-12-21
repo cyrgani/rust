@@ -536,11 +536,7 @@ impl MacResult for MacEager {
     fn make_pat(self: Box<Self>) -> Option<Box<ast::Pat>> {
         if let Some(e) = self.expr {
             if matches!(e.kind, ast::ExprKind::Lit(_) | ast::ExprKind::IncludedBytes(_)) {
-                return Some(Box::new(ast::Pat {
-                    id: ast::DUMMY_NODE_ID,
-                    span: e.span,
-                    kind: PatKind::Expr(e),
-                }));
+                return Some(Box::new(ast::Pat::new(e.span, PatKind::Expr(e))));
             }
         }
         None
@@ -595,7 +591,7 @@ impl MacResult for DummyResult {
     }
 
     fn make_pat(self: Box<DummyResult>) -> Option<Box<ast::Pat>> {
-        Some(Box::new(ast::Pat { id: ast::DUMMY_NODE_ID, kind: PatKind::Wild, span: self.span }))
+        Some(Box::new(ast::Pat::new_wild(self.span)))
     }
 
     fn make_items(self: Box<DummyResult>) -> Option<SmallVec<[Box<ast::Item>; 1]>> {

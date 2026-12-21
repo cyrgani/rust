@@ -49,11 +49,7 @@ use crate::parser::{FnContext, IsDotDotDot};
 
 /// Creates a placeholder argument.
 pub(super) fn dummy_arg(ident: Ident, guar: ErrorGuaranteed) -> Param {
-    let pat = Box::new(Pat {
-        id: ast::DUMMY_NODE_ID,
-        kind: PatKind::Ident(BindingMode::NONE, ident, None),
-        span: ident.span,
-    });
+    let pat = Box::new(Pat::new_ident(ident.span, BindingMode::NONE, ident));
     let ty = Ty { kind: TyKind::Err(guar), span: ident.span, id: ast::DUMMY_NODE_ID };
     Param {
         attrs: AttrVec::default(),
@@ -2261,7 +2257,7 @@ impl<'a> Parser<'a> {
         }
 
         // Pretend the pattern is `_`, to avoid duplicate errors from AST validation.
-        let pat = Box::new(Pat { kind: PatKind::Wild, span: pat.span, id: ast::DUMMY_NODE_ID });
+        let pat = Box::new(Pat::new_wild(pat.span));
         Ok((pat, ty))
     }
 
@@ -2704,7 +2700,7 @@ impl<'a> Parser<'a> {
                                                 ],
                                             },
                                         );
-                                        first_pat = self.mk_pat(new_span, path);
+                                        first_pat = Pat::new(new_span, path);
                                         show_sugg = true;
                                     }
                                     PatKind::Path(old_qself, old_path) => {
@@ -2714,7 +2710,7 @@ impl<'a> Parser<'a> {
                                             old_qself.clone(),
                                             Path { span: new_span, segments },
                                         );
-                                        first_pat = self.mk_pat(new_span, path);
+                                        first_pat = Pat::new(new_span, path);
                                         show_sugg = true;
                                     }
                                     _ => {}
@@ -2730,7 +2726,7 @@ impl<'a> Parser<'a> {
                                 Applicability::MaybeIncorrect,
                             );
                         } else {
-                            first_pat = self.mk_pat(
+                            first_pat = Pat::new(
                                 new_span,
                                 PatKind::Err(
                                     self.dcx()
@@ -2750,7 +2746,7 @@ impl<'a> Parser<'a> {
                         self.restore_snapshot(snapshot_type);
                         let new_span = first_pat.span.to(ty.span);
                         first_pat =
-                            self.mk_pat(
+                            Pat::new(
                                 new_span,
                                 PatKind::Err(self.dcx().span_delayed_bug(
                                     colon_span,

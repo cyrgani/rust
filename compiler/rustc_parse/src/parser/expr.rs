@@ -2613,7 +2613,7 @@ impl<'a> Parser<'a> {
                         // However, this is prevented before we get here.
                         sugg: crate::diagnostics::ParenthesesInForHeadSugg { left, right },
                     });
-                    Ok((self.mk_pat(start_span.to(right), ast::PatKind::Wild), expr))
+                    Ok((Pat::new_wild(start_span.to(right)), expr))
                 } else {
                     Err(err) // Some other error, bubble up.
                 };
@@ -2843,7 +2843,7 @@ impl<'a> Parser<'a> {
                     // Always push at least one arm to make the match non-empty
                     arms.push(Arm {
                         attrs: Default::default(),
-                        pat: Box::new(self.mk_pat(span, ast::PatKind::Err(guar))),
+                        pat: Box::new(Pat::new(span, ast::PatKind::Err(guar))),
                         guard: None,
                         body: Some(self.mk_expr_err(span, guar)),
                         span,

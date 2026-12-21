@@ -842,7 +842,7 @@ impl<'a> Parser<'a> {
                 }
                 match ty {
                     Ok(ty) => {
-                        let pat = this.mk_pat(ty.span, PatKind::Missing);
+                        let pat = Pat::new(ty.span, PatKind::Missing);
                         (Box::new(pat), ty)
                     }
                     // If this is a C-variadic argument and we hit an error, return the error.

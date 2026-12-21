@@ -462,7 +462,7 @@ fn call_autodiff(
             ast::Param {
                 attrs: ast::AttrVec::new(),
                 ty,
-                pat: Box::new(ecx.pat_wild(span)),
+                pat: Box::new(ast::Pat::new_wild(span)),
                 id: ast::DUMMY_NODE_ID,
                 span,
                 is_placeholder: false,

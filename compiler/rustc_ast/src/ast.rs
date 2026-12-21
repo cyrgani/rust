@@ -645,6 +645,18 @@ pub struct Pat {
 }
 
 impl Pat {
+    pub fn new(span: Span, kind: PatKind) -> Pat {
+        Pat { kind, span, id: DUMMY_NODE_ID }
+    }
+
+    pub fn new_ident(span: Span, mode: BindingMode, ident: Ident) -> Pat {
+        Pat::new(span, PatKind::Ident(mode, ident, None))
+    }
+
+    pub fn new_wild(span: Span) -> Pat {
+        Pat::new(span, PatKind::Wild)
+    }
+
     /// Attempt reparsing the pattern as a type.
     /// This is intended for use by diagnostics.
     pub fn to_ty(&self) -> Option<Box<Ty>> {
@@ -3076,11 +3088,7 @@ impl Param {
         };
         Param {
             attrs,
-            pat: Box::new(Pat {
-                id: DUMMY_NODE_ID,
-                kind: PatKind::Ident(BindingMode(ByRef::No, mutbl), eself_ident, None),
-                span,
-            }),
+            pat: Box::new(Pat::new_ident(span, BindingMode(ByRef::No, mutbl), eself_ident)),
             span,
             ty,
             id: DUMMY_NODE_ID,
