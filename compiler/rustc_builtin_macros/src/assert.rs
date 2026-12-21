@@ -92,7 +92,7 @@ fn expr_if_not(
     then: Box<Expr>,
     els: Option<Box<Expr>>,
 ) -> Box<Expr> {
-    cx.expr_if(span, cx.expr(span, ExprKind::Unary(UnOp::Not, cond)), then, els)
+    cx.expr_if(span, Expr::new(span, ExprKind::Unary(UnOp::Not, cond)), then, els)
 }
 
 fn parse_assert<'a>(cx: &ExtCtxt<'a>, sp: Span, stream: TokenStream) -> PResult<'a, Assert> {

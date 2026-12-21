@@ -87,7 +87,7 @@ fn default_struct_body(
                     let span = field.span.with_ctxt(trait_span.ctxt());
                     let value = if let Some(default_val) = field.default_value() {
                         // We use the field default const expression.
-                        cx.expr(
+                        ast::Expr::new(
                             default_val.value.span,
                             ast::ExprKind::ConstBlock(default_val.clone()),
                         )
@@ -135,7 +135,7 @@ fn default_enum_body(
                                     // We use `Default::default()`.
                                     None => default_call(cx, field.span),
                                     // We use the field default const expression.
-                                    Some(val) => cx.expr(
+                                    Some(val) => ast::Expr::new(
                                         val.value.span,
                                         ast::ExprKind::ConstBlock(val.clone()),
                                     ),

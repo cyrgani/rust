@@ -4,8 +4,8 @@
 use rustc_ast::token::{self, Delimiter, IdentKind};
 use rustc_ast::tokenstream::{DelimSpacing, DelimSpan, Spacing, TokenStream, TokenTree};
 use rustc_ast::{
-    AssocItemKind, AttrArgs, AttrItem, Attribute, DelimArgs, ExprKind, Fn, ItemKind, MetaItem,
-    Safety,
+    AssocItemKind, AttrArgs, AttrItem, Attribute, DelimArgs, Expr, ExprKind, Fn, ItemKind,
+    MetaItem, Safety,
 };
 use rustc_expand::base::*;
 use rustc_span::{Ident, Span, sym};
@@ -81,7 +81,7 @@ fn expand_macro(cx: &mut ExtCtxt<'_>, sp: Span, fn_: &mut Fn) {
     old_body.attrs.push(cfg_not_doc(cx, sp));
 
     // We create the `#[cfg(doc)] loop {}` "block".
-    let mut loop_expr = cx.expr(sp, ExprKind::Loop(cx.block(sp, ThinVec::new()), None, sp));
+    let mut loop_expr = Expr::new(sp, ExprKind::Loop(cx.block(sp, ThinVec::new()), None, sp));
     loop_expr.attrs.push(cx.attr_nested_word(sym::cfg, sym::doc, sp));
 
     let mut stmts = ThinVec::new();

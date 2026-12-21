@@ -255,7 +255,7 @@ pub(crate) fn expand_include_bytes(
         Ok((bytes, _bsp)) => {
             // Don't care about getting the span for the raw bytes,
             // because the console can't really show them anyway.
-            let expr = cx.expr(sp, ast::ExprKind::IncludedBytes(ByteSymbol::intern(&bytes)));
+            let expr = ast::Expr::new(sp, ast::ExprKind::IncludedBytes(ByteSymbol::intern(&bytes)));
             // MacEager converts the expr into a pat if need be.
             MacEager::expr(expr)
         }

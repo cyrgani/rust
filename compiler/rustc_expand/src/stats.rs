@@ -1,9 +1,9 @@
 use std::iter;
 
-use rustc_ast::{self as ast, DUMMY_NODE_ID, Expr, ExprKind};
+use rustc_ast::{self as ast, Expr, ExprKind};
 use rustc_ast_pretty::pprust;
 use rustc_span::hygiene::{ExpnKind, MacroKind};
-use rustc_span::{Span, Symbol, kw, sym};
+use rustc_span::{DUMMY_SP, Span, Symbol, kw, sym};
 use smallvec::SmallVec;
 
 use crate::base::{Annotatable, ExtCtxt};
@@ -85,13 +85,7 @@ pub(crate) fn update_bang_macro_stats(
     // The call itself (e.g. `println!("hi")`) is the input. Need to wrap
     // `mac` in something printable; `ast::Expr` is as good as anything
     // else.
-    let expr = Expr {
-        id: DUMMY_NODE_ID,
-        kind: ExprKind::MacCall(mac),
-        span: Default::default(),
-        attrs: Default::default(),
-        tokens: None,
-    };
+    let expr = Expr::new(DUMMY_SP, ExprKind::MacCall(mac));
     let input = pprust::expr_to_string(&expr);
 
     // Get `mac` back out of `expr`.

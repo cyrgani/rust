@@ -350,21 +350,38 @@ impl<'a> Parser<'a> {
 
     fn parse_contract_requires(
         &mut self,
-    ) -> PResult<'a, (ThinVec<rustc_ast::Stmt>, Option<Box<rustc_ast::Expr>>)> {
+    ) -> PResult<'a, (ThinVec<ast::Stmt>, Option<Box<ast::Expr>>)> {
         Ok(if self.eat_keyword_noexpect(exp!(ContractRequires).kw) {
             self.psess.gated_spans.gate(sym::contracts_internals, self.prev_token.span);
             let mut decls_and_precond = self.parse_block()?;
 
             let precond = match decls_and_precond.stmts.pop() {
                 Some(precond) => match precond.kind {
-                    rustc_ast::StmtKind::Expr(expr) => expr,
+                    ast::StmtKind::Expr(expr) => expr,
                     // Insert dummy node that will be rejected by typechecker to
                     // avoid reinventing an error
-                    _ => self.mk_unit_expr(decls_and_precond.span),
+                    _ => ast::Expr::new_unit(decls_and_precond.span),
                 },
-                None => self.mk_unit_expr(decls_and_precond.span),
+                None => ast::Expr::new_unit(decls_and_precond.span),
             };
-            let precond = self.mk_closure_expr(precond.span, precond);
+            let span = precond.span;
+            let precond = ast::Expr::new(
+                span,
+                ast::ExprKind::Closure(Box::new(ast::Closure {
+                    binder: ast::ClosureBinder::NotPresent,
+                    constness: ast::Const::No,
+                    movability: ast::Movability::Movable,
+                    capture_clause: ast::CaptureBy::Ref,
+                    coroutine_marker: None,
+                    fn_decl: Box::new(ast::FnDecl {
+                        inputs: Default::default(),
+                        output: ast::FnRetTy::Default(span),
+                    }),
+                    fn_arg_span: span,
+                    fn_decl_span: span,
+                    body: precond,
+                })),
+            );
             let decls = decls_and_precond.stmts;
             (decls, Some(precond))
         } else {
@@ -372,7 +389,7 @@ impl<'a> Parser<'a> {
         })
     }
 
-    fn parse_contract_ensures(&mut self) -> PResult<'a, Option<Box<rustc_ast::Expr>>> {
+    fn parse_contract_ensures(&mut self) -> PResult<'a, Option<Box<ast::Expr>>> {
         Ok(if self.eat_keyword_noexpect(exp!(ContractEnsures).kw) {
             self.psess.gated_spans.gate(sym::contracts_internals, self.prev_token.span);
             let postcond = self.parse_expr()?;

@@ -483,7 +483,7 @@ fn call_autodiff(
             decl_span: span,
         })),
     );
-    let primal_fn_ptr = ecx.expr(span, ast::ExprKind::Cast(primal_path_expr, fn_ptr_ty));
+    let primal_fn_ptr = ast::Expr::new(span, ast::ExprKind::Cast(primal_path_expr, fn_ptr_ty));
 
     let diff_path_expr = gen_turbofish_expr(ecx, diff, generics, span, is_impl);
 

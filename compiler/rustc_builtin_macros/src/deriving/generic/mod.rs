@@ -592,7 +592,7 @@ impl<'a> MethodDef<'a> {
                     // `unwrap_or_else` case otherwise the hygiene is wrong and we get
                     // "field `0` of struct `Point` is private" errors on tuple
                     // structs.
-                    let mut field_expr = cx.expr(
+                    let mut field_expr = ast::Expr::new(
                         field_span,
                         ast::ExprKind::Field(
                             selflike_arg,

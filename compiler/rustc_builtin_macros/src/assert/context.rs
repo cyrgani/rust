@@ -88,7 +88,7 @@ impl<'cx, 'a> Context<'cx, 'a> {
         stmts.extend(capture_decls.into_iter().map(|c| c.decl));
         stmts.extend(local_bind_decls);
         stmts.push(
-            cx.stmt_expr(cx.expr(span, ExprKind::If(cond_expr_with_unlikely, assert_then, None))),
+            cx.stmt_expr(Expr::new(span, ExprKind::If(cond_expr_with_unlikely, assert_then, None))),
         );
         cx.expr_block(cx.block(span, stmts))
     }
@@ -128,7 +128,7 @@ impl<'cx, 'a> Context<'cx, 'a> {
         self.cx.expr_call_intrinsic(
             self.span,
             sym::unlikely,
-            thin_vec![self.cx.expr(self.span, ExprKind::Unary(UnOp::Not, cond_expr))],
+            thin_vec![Expr::new(self.span, ExprKind::Unary(UnOp::Not, cond_expr))],
         )
     }
 
@@ -168,7 +168,7 @@ impl<'cx, 'a> Context<'cx, 'a> {
                 TokenTree::token_alone(token::Comma, self.span),
             ]
         });
-        self.cx.expr(
+        Expr::new(
             self.span,
             ExprKind::MacCall(Box::new(MacCall {
                 path: panic_path,
@@ -385,7 +385,6 @@ impl<'cx, 'a> Context<'cx, 'a> {
                 self.cx.expr_paren(self.span, self.cx.expr_ref(self.span, wrapper)),
                 Ident::new(sym::try_capture, self.span),
                 thin_vec![expr_addr_of_mut(
-                    self.cx,
                     self.span,
                     self.cx.expr_path(Path::from_ident(capture)),
                 )],
@@ -438,6 +437,6 @@ fn escape_to_fmt(s: &str) -> String {
     rslt
 }
 
-fn expr_addr_of_mut(cx: &ExtCtxt<'_>, sp: Span, e: Box<Expr>) -> Box<Expr> {
-    cx.expr(sp, ExprKind::AddrOf(BorrowKind::Ref, Mutability::Mut, e))
+fn expr_addr_of_mut(sp: Span, e: Box<Expr>) -> Box<Expr> {
+    Expr::new(sp, ExprKind::AddrOf(BorrowKind::Ref, Mutability::Mut, e))
 }

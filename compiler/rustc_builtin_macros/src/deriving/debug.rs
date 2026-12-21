@@ -42,7 +42,7 @@ pub(crate) fn expand_derive_debug(
             body: match &item.kind {
                 _ if cx.sess.opts.unstable_opts.fmt_debug == FmtDebug::None => {
                     MethodBody::Directly(BlockOrExpr::new_expr(
-                        cx.expr_ok(span, cx.expr_tuple(span, ThinVec::new())),
+                        cx.expr_ok(span, ast::Expr::new_unit(span)),
                     ))
                 }
                 ast::ItemKind::Enum(_, _, def)

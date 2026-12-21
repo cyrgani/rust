@@ -1470,6 +1470,26 @@ pub struct Expr {
 }
 
 impl Expr {
+    pub fn new_with_attrs(span: Span, kind: ExprKind, attrs: AttrVec) -> Box<Expr> {
+        Box::new(Expr { kind, span, attrs, id: DUMMY_NODE_ID, tokens: None })
+    }
+
+    pub fn new(span: Span, kind: ExprKind) -> Box<Expr> {
+        Expr::new_with_attrs(span, kind, AttrVec::new())
+    }
+
+    pub fn new_err(span: Span, guar: ErrorGuaranteed) -> Box<Expr> {
+        Expr::new(span, ExprKind::Err(guar))
+    }
+
+    pub fn new_lit(span: Span, lit: token::Lit) -> Box<Expr> {
+        Expr::new(span, ExprKind::Lit(lit))
+    }
+
+    pub fn new_unit(span: Span) -> Box<Expr> {
+        Expr::new(span, ExprKind::Tup(ThinVec::new()))
+    }
+
     /// Check if this expression is potentially a trivial const arg, i.e., one that can _potentially_
     /// be represented without an anon const in the HIR.
     ///
