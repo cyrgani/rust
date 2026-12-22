@@ -571,17 +571,7 @@ impl DummyResult {
 
     /// A plain dummy expression.
     pub fn raw_expr(sp: Span, guar: Option<ErrorGuaranteed>) -> Box<ast::Expr> {
-        Box::new(ast::Expr {
-            id: ast::DUMMY_NODE_ID,
-            kind: if let Some(guar) = guar {
-                ast::ExprKind::Err(guar)
-            } else {
-                ast::ExprKind::Tup(ThinVec::new())
-            },
-            span: sp,
-            attrs: ast::AttrVec::new(),
-            tokens: None,
-        })
+        if let Some(guar) = guar { ast::Expr::new_err(sp, guar) } else { ast::Expr::new_unit(sp) }
     }
 }
 

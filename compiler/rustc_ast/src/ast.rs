@@ -1705,19 +1705,6 @@ impl Expr {
                 | ExprKind::Struct(_)
         )
     }
-
-    /// Creates a dummy `Expr`.
-    ///
-    /// Should only be used when it will be replaced afterwards or as a return value when an error was encountered.
-    pub fn dummy() -> Expr {
-        Expr {
-            id: DUMMY_NODE_ID,
-            kind: ExprKind::Dummy,
-            span: DUMMY_SP,
-            attrs: ThinVec::new(),
-            tokens: None,
-        }
-    }
 }
 
 impl From<Box<Expr>> for Expr {

@@ -2104,7 +2104,7 @@ impl DummyAstNode for ast::Pat {
 
 impl DummyAstNode for ast::Expr {
     fn dummy() -> Self {
-        ast::Expr::dummy()
+        *ast::Expr::new(DUMMY_SP, ExprKind::Dummy)
     }
 }
 

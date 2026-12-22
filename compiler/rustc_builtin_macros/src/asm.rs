@@ -591,7 +591,7 @@ pub(super) fn expand_asm<'cx>(
                 Ok(inline_asm) => {
                     ast::Expr::new(sp, ast::ExprKind::InlineAsm(Box::new(inline_asm)))
                 }
-                Err(guar) => DummyResult::raw_expr(sp, Some(guar)),
+                Err(guar) => ast::Expr::new_err(sp, guar),
             };
             MacEager::expr(expr)
         }
@@ -617,7 +617,7 @@ pub(super) fn expand_naked_asm<'cx>(
                 Ok(inline_asm) => {
                     ast::Expr::new(sp, ast::ExprKind::InlineAsm(Box::new(inline_asm)))
                 }
-                Err(guar) => DummyResult::raw_expr(sp, Some(guar)),
+                Err(guar) => ast::Expr::new_err(sp, guar),
             };
             MacEager::expr(expr)
         }
