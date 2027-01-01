@@ -452,10 +452,10 @@ fn call_autodiff(
                 TyKind::Ref(lt, inner_ty, mutbl)
                     if matches!(inner_ty.kind, TyKind::ImplicitSelf) =>
                 {
-                    ecx.ty(span, TyKind::Ref(*lt, self_ty(), *mutbl))
+                    ecx.ty_ref(span, self_ty(), *lt, *mutbl)
                 }
                 TyKind::Ptr(inner_ty, mutbl) if matches!(inner_ty.kind, TyKind::ImplicitSelf) => {
-                    ecx.ty(span, TyKind::Ptr(self_ty(), *mutbl))
+                    ecx.ty_ptr(span, self_ty(), *mutbl)
                 }
                 _ => param.ty.clone(),
             };
@@ -470,7 +470,7 @@ fn call_autodiff(
             }
         })
         .collect();
-    let fn_ptr_ty = ecx.ty(
+    let fn_ptr_ty = ast::Ty::new(
         span,
         TyKind::FnPtr(Box::new(ast::FnPtrTy {
             safety: p_sig.header.safety,
@@ -762,7 +762,7 @@ fn gen_enzyme_decl(
                 if act_ret.len() == 1 {
                     act_ret[0].clone()
                 } else {
-                    ecx.ty(span, TyKind::Tup(act_ret))
+                    ast::Ty::new(span, TyKind::Tup(act_ret))
                 }
             }
         };

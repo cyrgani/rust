@@ -48,7 +48,7 @@ pub(crate) fn expand_derive_from(
 
     let from_type = match field {
         Ok((ref field, _)) => field.ty.clone(),
-        Err(guar) => cx.ty(span, ast::TyKind::Err(guar)),
+        Err(guar) => ast::Ty::new_err(span, guar),
     };
 
     let path = cx.std_path_all(

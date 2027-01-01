@@ -738,7 +738,7 @@ impl<'a> Parser<'a> {
             // AST validation later detects this `TyKind::Dummy` and emits an
             // error. (#121072 will hopefully remove all this special handling
             // of the obsolete `impl Trait for ..` and then this can go away.)
-            Some(self.mk_ty(self.prev_token.span, TyKind::Dummy))
+            Some(Ty::new(self.prev_token.span, TyKind::Dummy))
         } else if has_for || self.token.can_begin_type() {
             Some(self.parse_ty()?)
         } else {
@@ -1878,7 +1878,7 @@ impl<'a> Parser<'a> {
 
         // The user intended that the type be inferred,
         // so treat this as if the user wrote e.g. `const A: _ = expr;`.
-        Box::new(Ty { kind: TyKind::Infer, span, id: ast::DUMMY_NODE_ID })
+        Ty::new_infer(span)
     }
 
     /// Parses an enum declaration.

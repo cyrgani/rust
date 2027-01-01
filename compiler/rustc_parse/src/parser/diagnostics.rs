@@ -50,13 +50,13 @@ use crate::parser::{FnContext, IsDotDotDot};
 /// Creates a placeholder argument.
 pub(super) fn dummy_arg(ident: Ident, guar: ErrorGuaranteed) -> Param {
     let pat = Box::new(Pat::new_ident(ident.span, BindingMode::NONE, ident));
-    let ty = Ty { kind: TyKind::Err(guar), span: ident.span, id: ast::DUMMY_NODE_ID };
+    let ty = Ty::new_err(ident.span, guar);
     Param {
         attrs: AttrVec::default(),
         id: ast::DUMMY_NODE_ID,
         pat,
         span: ident.span,
-        ty: Box::new(ty),
+        ty,
         is_placeholder: false,
         has_const_keyword: false,
     }
@@ -1528,7 +1528,7 @@ impl<'a> Parser<'a> {
                     right: self.prev_token.span,
                 },
             });
-            self.mk_ty(ty.span.to(self.prev_token.span), TyKind::Err(guar))
+            Ty::new_err(ty.span.to(self.prev_token.span), guar)
         } else {
             ty
         }
@@ -2569,9 +2569,7 @@ impl<'a> Parser<'a> {
                         Applicability::MaybeIncorrect,
                     );
                     let guar = err.emit_err();
-                    return Ok(GenericArg::Type(
-                        self.mk_ty(start.to(expr.span), TyKind::Err(guar)),
-                    ));
+                    return Ok(GenericArg::Type(Ty::new_err(start.to(expr.span), guar)));
                 } else if self.token == token::Comma || self.token.kind.should_end_const_arg() {
                     // Avoid the following output by checking that we consumed a full const arg:
                     // help: expressions must be enclosed in braces to be used as const generic

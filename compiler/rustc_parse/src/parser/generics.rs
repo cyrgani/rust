@@ -119,8 +119,7 @@ impl<'a> Parser<'a> {
                     ": /* Type */".to_string(),
                     Applicability::HasPlaceholders,
                 );
-                let kind = TyKind::Err(err.emit_err());
-                let ty = self.mk_ty(span, kind);
+                let ty = ast::Ty::new_err(span, err.emit_err());
                 Ok(GenericParam {
                     ident,
                     id: ast::DUMMY_NODE_ID,

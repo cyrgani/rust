@@ -67,7 +67,7 @@ fn generate_handler(cx: &ExtCtxt<'_>, handler: Ident, span: Span, sig_span: Span
 
     let call = cx.expr_call_ident(sig_span, handler, thin_vec![layout]);
 
-    let never = ast::FnRetTy::Ty(cx.ty(span, TyKind::Never));
+    let never = ast::FnRetTy::Ty(ast::Ty::new(span, TyKind::Never));
     let params = thin_vec![
         cx.param(span, sym::size, ty_usize.clone()),
         cx.param(span, sym::align, ty_usize)

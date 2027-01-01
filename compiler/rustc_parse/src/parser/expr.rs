@@ -468,7 +468,7 @@ impl<'a> Parser<'a> {
                     Ok(path) => {
                         let span_after_type = parser_snapshot_after_type.token.span;
                         let expr =
-                            mk_expr(self, self.mk_ty(path.span, TyKind::Path(None, path.clone())));
+                            mk_expr(self, Ty::new(path.span, TyKind::Path(None, path.clone())));
 
                         let args_span = self.look_ahead(1, |t| t.span).to(span_after_type);
                         match self.token.kind {
@@ -2230,11 +2230,7 @@ impl<'a> Parser<'a> {
         let attrs = self.parse_outer_attributes()?;
         self.collect_tokens(None, attrs, ForceCollect::No, |this, attrs| {
             let pat = Box::new(this.parse_pat_no_top_alt(Some(Expected::ParameterName), None)?);
-            let ty = if this.eat(exp!(Colon)) {
-                this.parse_ty()?
-            } else {
-                this.mk_ty(pat.span, TyKind::Infer)
-            };
+            let ty = if this.eat(exp!(Colon)) { this.parse_ty()? } else { Ty::new_infer(pat.span) };
 
             Ok((
                 Param {

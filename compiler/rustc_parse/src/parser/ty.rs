@@ -110,8 +110,8 @@ impl<'a> Parser<'a> {
             // things like `Vec<...>`.
             let span = self.token.span;
             self.bump();
-            let kind = TyKind::Err(self.dcx().emit_err(InvalidCVariadicType { span }));
-            return Ok(self.mk_ty(span, kind));
+            let guar = self.dcx().emit_err(InvalidCVariadicType { span });
+            return Ok(Ty::new_err(span, guar));
         }
         self.parse_ty_common(
             AllowPlus::Yes,
@@ -277,7 +277,7 @@ impl<'a> Parser<'a> {
                         if self.token.kind == TokenKind::Eof {
                             return Err(e);
                         }
-                        self.mk_ty(self.prev_token.span, TyKind::Err(e.emit_err()))
+                        Ty::new_err(self.prev_token.span, e.emit_err())
                     }
                     Err(e) => return Err(e),
                 },
@@ -446,7 +446,7 @@ impl<'a> Parser<'a> {
         };
 
         let span = lo.to(self.prev_token.span);
-        let mut ty = self.mk_ty(span, kind);
+        let mut ty = Ty::new(span, kind);
 
         // Try to recover from use of `+` with incorrect priority.
         match allow_plus {
@@ -1711,9 +1711,5 @@ impl<'a> Parser<'a> {
         } else {
             self.dcx().span_bug(self.token.span, "not a lifetime")
         }
-    }
-
-    pub(super) fn mk_ty(&self, span: Span, kind: TyKind) -> Box<Ty> {
-        Box::new(Ty { kind, span, id: ast::DUMMY_NODE_ID })
     }
 }

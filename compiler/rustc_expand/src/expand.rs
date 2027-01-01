@@ -2092,7 +2092,7 @@ impl DummyAstNode for ast::Crate {
 
 impl DummyAstNode for ast::Ty {
     fn dummy() -> Self {
-        ast::Ty { id: DUMMY_NODE_ID, kind: TyKind::Dummy, span: Default::default() }
+        *ast::Ty::new(DUMMY_SP, TyKind::Dummy)
     }
 }
 

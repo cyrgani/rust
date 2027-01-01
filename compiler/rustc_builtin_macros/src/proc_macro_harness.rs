@@ -343,7 +343,7 @@ fn mk_decls(cx: &mut ExtCtxt<'_>, macros: &[ProcMacro]) -> Box<ast::Item> {
         Ident::new(sym::_DECLS, span),
         cx.ty_ref(
             span,
-            cx.ty(
+            ast::Ty::new(
                 span,
                 ast::TyKind::Slice(
                     cx.ty_path(cx.path(span, &[proc_macro, bridge, client, client_ty])),

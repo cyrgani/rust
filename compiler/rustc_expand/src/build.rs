@@ -87,16 +87,8 @@ impl<'a> ExtCtxt<'a> {
         })
     }
 
-    pub fn ty(&self, span: Span, kind: ast::TyKind) -> Box<ast::Ty> {
-        Box::new(ast::Ty { id: ast::DUMMY_NODE_ID, span, kind })
-    }
-
-    pub fn ty_infer(&self, span: Span) -> Box<ast::Ty> {
-        self.ty(span, ast::TyKind::Infer)
-    }
-
     pub fn ty_path(&self, path: Path) -> Box<ast::Ty> {
-        self.ty(path.span, ast::TyKind::Path(None, path))
+        ast::Ty::new(path.span, ast::TyKind::Path(None, path))
     }
 
     pub fn ty_ident(&self, span: Span, ident: Ident) -> Box<ast::Ty> {
@@ -126,15 +118,15 @@ impl<'a> ExtCtxt<'a> {
         lifetime: Option<ast::Lifetime>,
         mutbl: ast::Mutability,
     ) -> Box<ast::Ty> {
-        self.ty(span, ast::TyKind::Ref(lifetime, ty, mutbl))
+        ast::Ty::new(span, ast::TyKind::Ref(lifetime, ty, mutbl))
     }
 
     pub fn ty_ptr(&self, span: Span, ty: Box<ast::Ty>, mutbl: ast::Mutability) -> Box<ast::Ty> {
-        self.ty(span, ast::TyKind::Ptr(ty, mutbl))
+        ast::Ty::new(span, ast::TyKind::Ptr(ty, mutbl))
     }
 
     pub fn ty_unit(&self, span: Span) -> Box<ast::Ty> {
-        self.ty(span, ast::TyKind::Tup(ThinVec::new()))
+        ast::Ty::new(span, ast::TyKind::Tup(ThinVec::new()))
     }
 
     pub fn ty_self(&self, span: Span) -> Box<ast::Ty> {
@@ -560,7 +552,7 @@ impl<'a> ExtCtxt<'a> {
 
     pub fn closure(&self, span: Span, ids: Vec<Symbol>, body: Box<ast::Expr>) -> Box<ast::Expr> {
         let fn_decl = self.fn_decl(
-            ids.iter().map(|id| self.param(span, *id, self.ty_infer(span))).collect(),
+            ids.iter().map(|id| self.param(span, *id, ast::Ty::new_infer(span))).collect(),
             ast::FnRetTy::Default(span),
         );
 
@@ -600,7 +592,7 @@ impl<'a> ExtCtxt<'a> {
     }
 
     pub fn param_self_ref(&self, span: Span) -> ast::Param {
-        let infer_ty = self.ty(span, ast::TyKind::ImplicitSelf);
+        let infer_ty = ast::Ty::new(span, ast::TyKind::ImplicitSelf);
         let ty = self.ty_ref(span, infer_ty, None, ast::Mutability::Not);
         let pat = Box::new(self.pat_name(span, kw::SelfLower));
         ast::Param {

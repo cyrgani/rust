@@ -2531,6 +2531,18 @@ impl From<Box<Ty>> for Ty {
 }
 
 impl Ty {
+    pub fn new(span: Span, kind: TyKind) -> Box<Ty> {
+        Box::new(Ty { kind, span, id: DUMMY_NODE_ID })
+    }
+
+    pub fn new_err(span: Span, guar: ErrorGuaranteed) -> Box<Ty> {
+        Ty::new(span, TyKind::Err(guar))
+    }
+
+    pub fn new_infer(span: Span) -> Box<Ty> {
+        Ty::new(span, TyKind::Infer)
+    }
+
     pub fn peel_refs(&self) -> &Self {
         let mut final_ty = self;
         while let TyKind::Ref(_, ty, _) | TyKind::Ptr(ty, ..) = &final_ty.kind {
@@ -3075,23 +3087,16 @@ impl Param {
     /// Builds a `Param` object from `ExplicitSelf`.
     pub fn from_self(attrs: AttrVec, eself: ExplicitSelf, eself_ident: Ident) -> Param {
         let span = eself.span.to(eself_ident.span);
-        let infer_ty =
-            Box::new(Ty { id: DUMMY_NODE_ID, kind: TyKind::ImplicitSelf, span: eself_ident.span });
+        let infer_ty = Ty::new(eself_ident.span, TyKind::ImplicitSelf);
         let (mutbl, ty) = match eself.node {
             SelfKind::Explicit(ty, mutbl) => (mutbl, ty),
             SelfKind::Value(mutbl) => (mutbl, infer_ty),
-            SelfKind::Region(lt, mutbl) => (
-                Mutability::Not,
-                Box::new(Ty { id: DUMMY_NODE_ID, kind: TyKind::Ref(lt, infer_ty, mutbl), span }),
-            ),
-            SelfKind::Pinned(lt, mutbl) => (
-                Mutability::Not,
-                Box::new(Ty {
-                    id: DUMMY_NODE_ID,
-                    kind: TyKind::PinnedRef(lt, infer_ty, mutbl),
-                    span,
-                }),
-            ),
+            SelfKind::Region(lt, mutbl) => {
+                (Mutability::Not, Ty::new(span, TyKind::Ref(lt, infer_ty, mutbl)))
+            }
+            SelfKind::Pinned(lt, mutbl) => {
+                (Mutability::Not, Ty::new(span, TyKind::PinnedRef(lt, infer_ty, mutbl)))
+            }
         };
         Param {
             attrs,
